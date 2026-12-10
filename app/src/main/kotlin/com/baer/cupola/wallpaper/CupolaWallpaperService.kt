@@ -54,6 +54,8 @@ class CupolaWallpaperService : WallpaperService() {
 
         private var state = EngineState()
         private var attached = false
+        // Android can detach an engine it never attached (host gone during attach): onDestroy without onCreate.
+        private var receiverRegistered = false
         private var countedVisible = false
 
         // Wallpaper colours from a small render of the last frame (F15); main thread except the render itself.
@@ -102,6 +104,7 @@ class CupolaWallpaperService : WallpaperService() {
                 IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
                 Context.RECEIVER_NOT_EXPORTED,
             )
+            receiverRegistered = true
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder) {
@@ -198,7 +201,10 @@ class CupolaWallpaperService : WallpaperService() {
             mainHandler.removeCallbacks(tapTick)
             mainHandler.removeCallbacks(paletteTick)
             paletteExecutor.shutdownNow()
-            applicationContext.unregisterReceiver(powerSaveReceiver)
+            if (receiverRegistered) {
+                receiverRegistered = false
+                applicationContext.unregisterReceiver(powerSaveReceiver)
+            }
             sensor.stop()
             if (attached) {
                 attached = false

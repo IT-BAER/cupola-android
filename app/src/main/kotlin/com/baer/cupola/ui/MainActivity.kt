@@ -1,14 +1,17 @@
 package com.baer.cupola.ui
 
 import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import com.baer.cupola.feature.settings.AppInfo
 import com.baer.cupola.feature.settings.CreditsViewModel
 import com.baer.cupola.feature.settings.HomeCitySearchViewModel
@@ -42,6 +45,13 @@ class MainActivity : ComponentActivity() {
                 onRate = ::rate,
             )
         }
+        // A fresh open, not a recreation; the review flow needs the activity in front.
+        if (savedInstanceState == null) {
+            lifecycleScope.launch {
+                withResumed {}
+                ReviewPrompt.forActivity(this@MainActivity).onAppOpened()
+            }
+        }
     }
 
     private fun setWallpaper() {
@@ -57,13 +67,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun rate() {
-        lifecycleScope.launch {
-            try {
-                RatePrompt.forActivity(this@MainActivity).rate()
-            } catch (_: ActivityNotFoundException) {
-                // No app handles the store URL; the button then does nothing.
-            }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, STORE_URL.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // No app handles the store URL; the button then does nothing.
         }
+    }
+
+    private companion object {
+        const val STORE_URL = "https://play.google.com/store/apps/details?id=com.baer.cupola"
     }
 }
 

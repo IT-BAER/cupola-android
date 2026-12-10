@@ -69,8 +69,18 @@ class RenderSettingsTest {
         assertEquals(0.4f, Settings(quality = Quality.LOW).toRenderSettings().maxRenderScale)
         // The thermal governor can still go below the cap, never above it.
         assertEquals(0.4f, renderScale(governorStep = 2, maxScale = 0.4f))
-        assertEquals(0.4f, renderScale(governorStep = 0, maxScale = 0.6f))
-        assertEquals(0.6f, renderScale(governorStep = 2, maxScale = 0.6f))
+        assertEquals(0.5f, renderScale(governorStep = 2, maxScale = 0.5f))
+    }
+
+    @Test
+    fun everyGovernorStepLowersTheScaleUnderEachQuality() {
+        for (cap in listOf(0.5f, 0.45f, 0.4f)) {
+            val scales = (0 until 3).map { renderScale(it, cap) }
+            assertEquals("cap $cap: $scales", 3, scales.distinct().size)
+            assertEquals("cap $cap: $scales", scales.sorted(), scales)
+        }
+        // High keeps its measured range (G-PERF): 0.4 at the lowest step, 0.5 at the top.
+        assertEquals(0.4f, renderScale(governorStep = 0, maxScale = 0.5f), 1e-6f)
     }
 
     @Test

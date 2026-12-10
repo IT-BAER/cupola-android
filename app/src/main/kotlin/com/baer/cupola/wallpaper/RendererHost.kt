@@ -56,7 +56,7 @@ class RendererHost @Inject constructor(
 
     // Render thread only.
     private val governor = QualityGovernor(QUALITY_STEPS, QUALITY_STEPS - 1, clockNs = { governedFrameNanos }) { from, to ->
-        Gate.onGovernorStep(from, to, RENDER_SCALES[to], lastGpuNanos, thermal.current())
+        Gate.onGovernorStep(from, to, renderScale(to, settings.maxRenderScale), lastGpuNanos, thermal.current())
     }
     private var governedFrameNanos = Long.MIN_VALUE
     private var lastGpuNanos = -1L
@@ -128,14 +128,16 @@ class RendererHost @Inject constructor(
         }
         return inputs
     }
-
-    private companion object {
-        val QUALITY_STEPS = RENDER_SCALES.size
-    }
 }
 
-/** Earth render scale per governor step; Settings quality caps it (High 0.5). */
-private val RENDER_SCALES = floatArrayOf(0.4f, 0.5f, 0.6f)
+/** Governor steps; the top one is the default. */
+private const val QUALITY_STEPS = 3
 
-/** The governor step's scale, capped by the Settings quality. */
-internal fun renderScale(governorStep: Int, maxScale: Float) = minOf(RENDER_SCALES[governorStep], maxScale)
+/** Render scale lost per governor step below the top one. */
+private const val SCALE_PER_STEP = 0.05f
+
+/**
+ * The governor step's Earth render scale: the top step is the Settings quality cap (High 0.5), each lower
+ * step 0.05 less, so every step-down lowers the GPU load (High 0.5 / 0.45 / 0.4).
+ */
+internal fun renderScale(governorStep: Int, maxScale: Float) = maxScale - (QUALITY_STEPS - 1 - governorStep) * SCALE_PER_STEP

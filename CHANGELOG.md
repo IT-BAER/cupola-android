@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1]
+
+- Earth closer to photos taken from the ISS: sharper ground detail, shallow seas keep their turquoise, clouds lit from the low Sun, city lights as single settlements, stars and the Milky Way at their real brightness, a camera-like tone curve.
+- New optional Camera look (sensor grain and lens vignette) under Settings > Effects, off by default.
+- Lower battery use: the High quality step renders the Earth at a lower internal resolution, and the quality step rises only while the phone is still.
+- Fixed a crash when switching live wallpapers in the system picker.
+- About screen: rate Cupola on Google Play.
+
 ## [1.0.0]
 
 - First release: the Earth from inside the ISS Cupola as a live wallpaper, on a realistic orbit computed on the device from bundled orbit data that is refreshed once a day from the project's website (optional).
