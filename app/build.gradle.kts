@@ -18,6 +18,12 @@ plugins {
 licensee {
     allow("Apache-2.0")
     allow("BSD-3-Clause") // androidx.datastore:datastore-preferences-external-protobuf
+    // Play In-App Review (rate button): Google's Play Core and Android SDK terms, pinned per version.
+    allowDependency("com.google.android.play", "review", "2.0.2") { because("Play Core terms, in-app review") }
+    allowDependency("com.google.android.play", "review-ktx", "2.0.2") { because("Play Core terms, in-app review") }
+    allowDependency("com.google.android.play", "core-common", "2.0.4") { because("Play Core terms, in-app review") }
+    allowDependency("com.google.android.gms", "play-services-tasks", "18.2.0") { because("Android SDK terms, in-app review") }
+    allowDependency("com.google.android.gms", "play-services-basement", "18.4.0") { because("Android SDK terms, in-app review") }
     bundleAndroidAsset.set(true)
 }
 
@@ -71,7 +77,7 @@ android {
             // JNI is static natives on NativeBridge only; the default rules keep those names.
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -109,6 +115,7 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.datastore.preferences)
+    implementation(libs.play.review.ktx)
     implementation(libs.coroutines.core)
 
     testImplementation(libs.junit)

@@ -1,5 +1,6 @@
 # Pins verified 2026-10-18 against Google Maven, Maven Central, services.gradle.org and the SDK repository.
 [versions]
+playReview = "2.0.2"
 agp = "9.4.1"
 kotlin = "2.4.21"
 ksp = "2.3.12"
@@ -21,6 +22,7 @@ uiautomator = "2.4.0"
 licensee = "1.14.1"
 
 [libraries]
+play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 

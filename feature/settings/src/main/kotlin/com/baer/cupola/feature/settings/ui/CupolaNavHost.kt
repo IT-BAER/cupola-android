@@ -43,6 +43,7 @@ fun CupolaNavHost(
     appInfo: AppInfo,
     onSetWallpaper: () -> Unit,
     onShare: () -> Unit,
+    onRate: () -> Unit,
 ) {
     val backStack = rememberSaveable(saver = BackStackSaver) { mutableStateListOf<Route>(Route.Settings) }
     val settingsState by settings.uiState.collectAsStateWithLifecycle()
@@ -101,7 +102,7 @@ fun CupolaNavHost(
                     )
                 }
                 entry<Route.Credits> { CreditsScreen(creditsState) }
-                entry<Route.About> { AboutScreen(appInfo, onCredits = { backStack.add(Route.Credits) }) }
+                entry<Route.About> { AboutScreen(appInfo, onCredits = { backStack.add(Route.Credits) }, onRate = onRate) }
             },
         )
     }

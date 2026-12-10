@@ -124,7 +124,7 @@ class ScreensTest {
         val search = HomeCitySearchViewModel(repo, cities)
         val credits = CreditsViewModel(creditsRepo)
         rule.setContent {
-            CupolaNavHost(settings, info, search, credits, preview, AppInfo("1.2.3"), onSetWallpaper = {}, onShare = {})
+            CupolaNavHost(settings, info, search, credits, preview, AppInfo("1.2.3"), onSetWallpaper = {}, onShare = {}, onRate = {})
         }
     }
 
@@ -193,7 +193,7 @@ class ScreensTest {
             "Info" to { InfoScreen(InfoUiState(snapshot(retired = false))) },
             "HomeCity" to { HomeCityScreen(HomeCitySearchUiState(), {}, {}, {}) },
             "Credits" to { CreditsScreen(null) },
-            "About" to { AboutScreen(AppInfo("1.2.3"), onCredits = {}) },
+            "About" to { AboutScreen(AppInfo("1.2.3"), onCredits = {}, onRate = {}) },
         )
         var screen by mutableStateOf(screens.first().second)
         lateinit var root: View
@@ -351,7 +351,7 @@ class ScreensTest {
         val search = HomeCitySearchViewModel(repo, cities)
         val credits = CreditsViewModel { Credits(emptyList(), emptyList()) }
         restore.setContent {
-            CupolaNavHost(settings, info, search, credits, RecordingPreview(), AppInfo("1.2.3"), onSetWallpaper = {}, onShare = {})
+            CupolaNavHost(settings, info, search, credits, RecordingPreview(), AppInfo("1.2.3"), onSetWallpaper = {}, onShare = {}, onRate = {})
         }
         rule.onNodeWithText("About and privacy").performScrollTo().performClick()
         rule.onNodeWithText("Version 1.2.3").assertIsDisplayed()
@@ -375,12 +375,15 @@ class ScreensTest {
             override fun openUri(uri: String) { opened += uri }
         }
         rule.setContent {
-            CompositionLocalProvider(LocalUriHandler provides uriHandler) { AboutScreen(AppInfo("1.2.3"), onCredits = {}) }
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) {
+                AboutScreen(AppInfo("1.2.3"), onCredits = {}, onRate = { opened += "rate" })
+            }
         }
         rule.onNodeWithText("Privacy policy").performScrollTo().performClick()
         rule.onNodeWithText("Support and feedback").performScrollTo().performClick()
+        rule.onNodeWithText("Rate Cupola on Google Play").performScrollTo().performClick()
         assertEquals(
-            listOf("https://github.com/IT-BAER/cupola-android/blob/main/PRIVACY.md","https://github.com/IT-BAER/cupola-android/issues"),
+            listOf("https://github.com/IT-BAER/cupola-android/blob/main/PRIVACY.md","https://github.com/IT-BAER/cupola-android/issues", "rate"),
             opened,
         )
     }

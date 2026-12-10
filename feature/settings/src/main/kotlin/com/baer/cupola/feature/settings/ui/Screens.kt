@@ -97,7 +97,7 @@ fun CreditsScreen(credits: Credits?) {
 }
 
 @Composable
-fun AboutScreen(appInfo: AppInfo, onCredits: () -> Unit) {
+fun AboutScreen(appInfo: AppInfo, onCredits: () -> Unit, onRate: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     ScreenColumn(R.string.about_title, Modifier.verticalScroll(rememberScrollState())) {
         Text(stringResource(R.string.about_version, appInfo.versionName))
@@ -107,6 +107,7 @@ fun AboutScreen(appInfo: AppInfo, onCredits: () -> Unit) {
         TextButton(onClick = onCredits) { Text(stringResource(R.string.about_credits)) }
         TextButton(onClick = { uriHandler.openUri(PRIVACY_URL) }) { Text(stringResource(R.string.about_privacy_policy)) }
         TextButton(onClick = { uriHandler.openUri(SUPPORT_URL) }) { Text(stringResource(R.string.about_support)) }
+        TextButton(onClick = onRate) { Text(stringResource(R.string.about_rate)) }
     }
 }
 

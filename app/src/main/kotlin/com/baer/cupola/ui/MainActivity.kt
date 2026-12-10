@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
                 appInfo = appInfo,
                 onSetWallpaper = ::setWallpaper,
                 onShare = ::shareImage,
+                onRate = ::rate,
             )
         }
     }
@@ -53,6 +54,16 @@ class MainActivity : ComponentActivity() {
 
     private fun shareImage() {
         lifecycleScope.launch { share.share(::startActivity) }
+    }
+
+    private fun rate() {
+        lifecycleScope.launch {
+            try {
+                RatePrompt.forActivity(this@MainActivity).rate()
+            } catch (_: ActivityNotFoundException) {
+                // No app handles the store URL; the button then does nothing.
+            }
+        }
     }
 }
 
