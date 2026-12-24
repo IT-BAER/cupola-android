@@ -1008,7 +1008,9 @@ vec3 earthRadiance(vec2 p, vec2 stepPx) {
         // ln ratio soft-limited to +-GROUND_LC_LIMIT: terrain keeps most of the gain, strong edges (a dark lake the
         // water mask lacks, snow on forest) at most exp(GAIN x LIMIT), so they get no glowing rim.
         float lr = log(max(dot(detail, LUMA), 1e-4) / max(dot(coarse, LUMA), 1e-4));
-        albedo *= mix(1.0, exp(GROUND_LC_GAIN * GROUND_LC_LIMIT * tanh(lr / GROUND_LC_LIMIT)), lcWeight);
+        // Some GPU drivers return NaN from tanh of a large argument; tanh(10) is already 1 in float.
+        float limited = tanh(clamp(lr / GROUND_LC_LIMIT, -10.0, 10.0));
+        albedo *= mix(1.0, exp(GROUND_LC_GAIN * GROUND_LC_LIMIT * limited), lcWeight);
     }
     vec3 east = normalize(vec3(-n.y, n.x, 0.0));
     vec3 north = cross(n, east);
@@ -1167,11 +1169,12 @@ vec3 bloom(vec2 p, float open) {
     }
     vec3 sunCam = vec3(dot(s.sun.xyz, s.right.xyz), dot(s.sun.xyz, s.up.xyz), dot(s.sun.xyz, s.back.xyz));
     vec3 r = normalize(cameraRay(p));
-    float theta2 = 2.0 * (1.0 - dot(r, sunCam));
+    float theta2 = max(0.0, 2.0 * (1.0 - dot(r, sunCam)));  // rounding can put the dot product above 1
     // Spike azimuth around the Sun, from the camera's right; lateral distance from the nearest spike in rad.
     vec3 b1 = normalize(cross(vec3(0.0, 1.0, 0.0), sunCam) + vec3(1e-6, 0.0, 0.0));
     vec3 d = r - sunCam * dot(r, sunCam);
-    float phi = atan(dot(d, cross(sunCam, b1)), dot(d, b1));
+    vec2 az = vec2(dot(d, b1), dot(d, cross(sunCam, b1)));
+    float phi = az == vec2(0.0) ? 0.0 : atan(az.y, az.x);  // atan(0, 0) is undefined in GLSL
     float spacing = 2.0 * PI / SPIKES;
     float lateral = sqrt(theta2) * abs(phi - spacing * round(phi / spacing));
     float tail = theta2 + BLOOM_NARROW_RAD * BLOOM_NARROW_RAD;

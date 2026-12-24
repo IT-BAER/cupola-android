@@ -25,7 +25,7 @@ network use is a daily download of public ISS orbit data, which can be turned of
 - Earth: NASA Blue Marble colours by month, relief, ocean glint, an atmosphere computed from lookup tables, clouds
   that drift and change over days, city lights, moonlight, aurora, lightning, airglow, the Moon and the stars
 - Cabin: a baked panorama of the Cupola interior; look around by tilting the phone or swiping home screen pages
-  (launchers that send wallpaper offsets); two rest views (diagonal, straight down)
+  (only with launchers that report the page position to the wallpaper; Samsung's One UI Home does not); two rest views (diagonal, straight down)
 - Effects: bloom, window glare, glass reflections, dust, each with its own switch
 - Info screen: the place below the station, its local time and daylight, the next pass over a home city, which is
   also marked on the wallpaper when it is in view

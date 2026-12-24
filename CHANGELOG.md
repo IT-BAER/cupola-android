@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2]
+
+- Google Play offers Cupola only to phones that can run it: 64-bit Android on ARM. On other devices the wallpaper crashed at start.
+- The station keeps its normal altitude when the phone's clock is years in the past.
+- Guarded the Sun glow and the ground contrast against invalid values that some graphics drivers can return.
+- About screen: a message appears when no app can open the Google Play page.
+- Newer bundled ISS orbit data.
+
 ## [1.0.1]
 
 - Earth closer to photos taken from the ISS: sharper ground detail, shallow seas keep their turquoise, clouds lit from the low Sun, city lights as single settlements, stars and the Milky Way at their real brightness, a camera-like tone curve.

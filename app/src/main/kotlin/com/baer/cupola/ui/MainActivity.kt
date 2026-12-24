@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -12,6 +13,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withResumed
+import com.baer.cupola.R
 import com.baer.cupola.feature.settings.AppInfo
 import com.baer.cupola.feature.settings.CreditsViewModel
 import com.baer.cupola.feature.settings.HomeCitySearchViewModel
@@ -70,7 +72,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, STORE_URL.toUri()))
         } catch (_: ActivityNotFoundException) {
-            // No app handles the store URL; the button then does nothing.
+            Toast.makeText(this, R.string.rate_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

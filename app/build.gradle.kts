@@ -37,8 +37,8 @@ android {
         applicationId = "com.baer.cupola"
         minSdk = 33
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -74,6 +74,8 @@ android {
         release {
             val upload = signingConfigs.getByName("release")
             if (upload.storeFile?.exists() == true) signingConfig = upload
+            // libcupola_render.so ships for arm64 only; other ABIs from dependencies would let Play install on 32-bit phones.
+            ndk { abiFilters += listOf("arm64-v8a") }
             // JNI is static natives on NativeBridge only; the default rules keep those names.
             isMinifyEnabled = true
             isShrinkResources = true

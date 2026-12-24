@@ -21,8 +21,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class RenderSessionOrbitFailureTest {
+    // The drag freeze is set to 50 years, so plain SGP4 runs, and fails, at the far-off clock below.
     private val orbit = File("src/main/assets/orbit/iss.tle").readLines().filter { it.isNotBlank() }
-        .let { OrbitModel(Tle.parse(it[it.size - 2], it[it.size - 1])) }
+        .let { OrbitModel(Tle.parse(it[it.size - 2], it[it.size - 1]), 50 * 365.25 * 1440.0) }
     private val settings = RenderSettings(rest = RestView.NADIR, idleFloat = false)
     private val decayed = Instant.parse("2001-01-01T12:00:00Z")
 

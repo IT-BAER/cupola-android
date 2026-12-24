@@ -19,6 +19,7 @@ import com.baer.cupola.orbit.time.TimeScales
 import com.baer.cupola.orbit.tle.Tle
 import java.time.Duration
 import java.time.Instant
+import kotlin.math.abs
 
 sealed interface OrbitStateResult {
     data class Failure(val error: Sgp4Error) : OrbitStateResult
@@ -42,7 +43,7 @@ data class OrbitState(
     /** 0 in umbra, 1 in full sunlight, linear in between. */
     val sunlitFraction: Double,
     val tleAgeDays: Double,
-    /** True when [instant] is later than the TLE epoch plus the drag freeze age. */
+    /** True when [instant] is further from the TLE epoch than the drag freeze age. */
     val dragFrozen: Boolean,
 ) : OrbitStateResult
 
@@ -99,7 +100,7 @@ class OrbitModel(
             moonIlluminatedFraction = MoonPhase.illuminatedFraction(sunKm, moonKm, r.positionKm),
             sunlitFraction = Eclipse.sunlitFraction(r.positionKm, sunKm),
             tleAgeDays = minutes / MINUTES_PER_DAY,
-            dragFrozen = minutes > propagator.freezeAfterMinutes,
+            dragFrozen = abs(minutes) > propagator.freezeAfterMinutes,
         )
     }
 

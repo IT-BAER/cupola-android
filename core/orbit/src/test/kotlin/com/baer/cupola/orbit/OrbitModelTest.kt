@@ -91,6 +91,16 @@ class OrbitModelTest {
     }
 
     @Test
+    fun heightStaysInIssBandWithClockYearsBeforeEpoch() {
+        for (clock in listOf("2001-01-01T00:00:00Z", "2016-01-01T00:00:00Z", "2024-01-01T00:00:00Z")) {
+            for (i in 0..93) {
+                val h = state(Instant.parse(clock).plusSeconds(60L * i)).heightKm
+                assertTrue("clock $clock +$i min: $h km", h in 380.0..460.0)
+            }
+        }
+    }
+
+    @Test
     fun dragFrozenAndAgeAroundFreezeAge() {
         val freeze = tle.epoch.plus(Duration.ofDays(14))
         val at0 = state(tle.epoch)

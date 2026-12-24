@@ -1,9 +1,11 @@
 package com.baer.cupola.orbit.sgp4
 
+import kotlin.math.abs
+
 /**
- * Plain SGP4 up to [freezeAfterMinutes] after the TLE epoch. Later the drag terms (tempa, tempe) keep their
- * value at the freeze age and mean anomaly, perigee and node advance linearly with their full rates there,
- * so an old TLE holds the altitude it had at the freeze age instead of decaying without bound.
+ * Plain SGP4 within [freezeAfterMinutes] of the TLE epoch, before or after it. Outside, the drag terms (tempa,
+ * tempe) keep their value at the nearer edge and mean anomaly, perigee and node advance linearly with their full
+ * rates there, so an old TLE or a wrong device clock holds the altitude at that edge instead of drifting without bound.
  */
 class DragGuardedPropagator(
     private val sgp4: Sgp4,
@@ -15,12 +17,17 @@ class DragGuardedPropagator(
         }
     }
 
-    private val frozen = sgp4.secular(freezeAfterMinutes)
-    private val rates = sgp4.secularRates(freezeAfterMinutes)
+    private val frozenAfter = sgp4.secular(freezeAfterMinutes)
+    private val ratesAfter = sgp4.secularRates(freezeAfterMinutes)
+    private val frozenBefore = sgp4.secular(-freezeAfterMinutes)
+    private val ratesBefore = sgp4.secularRates(-freezeAfterMinutes)
 
     fun propagate(minutesSinceEpoch: Double): PropagationResult {
-        if (minutesSinceEpoch <= freezeAfterMinutes) return sgp4.propagate(minutesSinceEpoch)
-        val dt = minutesSinceEpoch - freezeAfterMinutes
+        if (abs(minutesSinceEpoch) <= freezeAfterMinutes) return sgp4.propagate(minutesSinceEpoch)
+        val before = minutesSinceEpoch < 0.0
+        val frozen = if (before) frozenBefore else frozenAfter
+        val rates = if (before) ratesBefore else ratesAfter
+        val dt = minutesSinceEpoch - if (before) -freezeAfterMinutes else freezeAfterMinutes
         return sgp4.periodics(
             frozen.copy(
                 mm = frozen.mm + rates.mm * dt,
